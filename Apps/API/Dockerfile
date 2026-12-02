@@ -2,7 +2,7 @@ FROM mcr.microsoft.com/dotnet/aspnet:10.0.15-noble AS base
 WORKDIR /app
 
 # Install the supported Ubuntu LDAP runtime and trusted CA bundle
-RUN apt-get update && apt-get upgrade -y && apt-get install -y libldap2 libldap-common ca-certificates && rm -rf /var/lib/apt/lists/*
+RUN apt-get update && apt-get upgrade -y && apt-get install -y libldap2 libldap-common ca-certificates postgresql-client && rm -rf /var/lib/apt/lists/*
 
 EXPOSE 8080
 

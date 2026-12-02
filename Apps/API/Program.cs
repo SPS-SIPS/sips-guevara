@@ -46,7 +46,20 @@ if (!string.IsNullOrWhiteSpace(dataProtectionKeysPath))
 {
     Directory.CreateDirectory(dataProtectionKeysPath);
     if (!OperatingSystem.IsWindows())
-        File.SetUnixFileMode(dataProtectionKeysPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+    {
+        try
+        {
+            File.SetUnixFileMode(dataProtectionKeysPath, UnixFileMode.UserRead | UnixFileMode.UserWrite | UnixFileMode.UserExecute);
+        }
+        catch (UnauthorizedAccessException ex)
+        {
+            Console.Error.WriteLine($"Unable to set Data Protection key directory permissions; continuing with existing permissions. {ex.Message}");
+        }
+        catch (IOException ex)
+        {
+            Console.Error.WriteLine($"Unable to set Data Protection key directory permissions; continuing with existing permissions. {ex.Message}");
+        }
+    }
     var dataProtectionBuilder = builder.Services
         .AddDataProtection()
         .PersistKeysToFileSystem(new DirectoryInfo(dataProtectionKeysPath))
