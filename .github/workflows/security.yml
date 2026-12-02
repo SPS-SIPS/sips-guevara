@@ -89,12 +89,18 @@ jobs:
           export SwaggerConfig__JsonRoute='swagger/{documentName}/swagger.json'
           export SwaggerConfig__Name='CI security API'
           export SwaggerConfig__UiEndpoint='/swagger/v1/swagger.json'
-          dotnet run --project Apps/API/API.csproj --configuration Release --no-build \
+          dotnet run --project Apps/API/API.csproj --configuration Release \
+            --no-build --no-launch-profile \
             > "$RUNNER_TEMP/security-api.log" 2>&1 &
+          api_pid=$!
           for attempt in {1..60}; do
             if curl --fail --silent http://127.0.0.1:5080/swagger/v1/swagger.json \
               -o "$RUNNER_TEMP/security-openapi.json"; then
               exit 0
+            fi
+            if ! kill -0 "$api_pid" 2>/dev/null; then
+              cat "$RUNNER_TEMP/security-api.log"
+              exit 1
             fi
             sleep 2
           done
