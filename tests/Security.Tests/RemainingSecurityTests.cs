@@ -88,6 +88,20 @@ public sealed class AuthorizationSecurityTests
         Assert.Single(result.Data); Assert.Equal(1, result.Data[0].Id);
     }
 
+    [Fact]
+    public async Task ParticipantWithoutTenantCannotListAllSettlementHeaders()
+    {
+        await using var db = SecurityUnitTests.Database();
+        db.NetSettlementHeaders.Add(new() { Id = 1, MsgId = "other-bank", CredDtTm = DateTimeOffset.UtcNow.Date,
+            NetSettlementDetails = [new() { DebtorBic = "EVILSOSS", CreditorBic = "OTHESOSS" }] });
+        await db.SaveChangesAsync();
+        var mapperConfig = new MapperConfiguration(cfg => cfg.CreateMap<SPSS.Domain.Models.BL.NetSettlementHeader, NetSettlementHeaderSimpleDto>(), NullLoggerFactory.Instance);
+        var handler = new GetSettlementInfoQueryHandler(db, mapperConfig.CreateMapper(), new TestIdentity("", QueryParticipantNSI));
+
+        await Assert.ThrowsAsync<ForbiddenAccessException>(async () =>
+            await handler.Handle(new(DateTimeOffset.UtcNow.ToString("yyyy-MM-dd")), default));
+    }
+
     private sealed record UnmarkedRequest : IRequest<int>;
 }
 

@@ -49,6 +49,8 @@ public sealed class GetSettlementInfoQueryHandler(IStorageBroker storage, IMappe
         var query = _storage.NetSettlementHeaders.AsNoTracking()
             .Where(x => x.CredDtTm.Date == parsedDate.Date);
 
+        if (string.IsNullOrWhiteSpace(identity.TenantId) && !identity.IsInRole(QueryNSI))
+            throw new ForbiddenAccessException("Participant identity has no tenant.");
         if (!string.IsNullOrWhiteSpace(identity.TenantId))
         {
             var tenant = identity.TenantId;
