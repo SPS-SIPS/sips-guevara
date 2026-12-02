@@ -47,7 +47,8 @@ Trust boundaries: external client to API; authenticated principal to application
 - [x] Additional C# rules (`p/csharp`): 383 tracked targets, 27 rules run, **7 blocking findings**, exit 1. Full output: [security-pipeline-semgrep-csharp.json](security-pipeline-semgrep-csharp.json). These findings occur in files unchanged from `main`: five path-combine warnings in `TemplateRenderer.cs` and `FileService.cs`, and two SQL/command-construction errors in `BackupJob.cs`. Semgrep also reported 62 partial parsing warnings, so the C# scan is incomplete for some modern syntax.
 - [x] Security tests: 49 total, 45 passed, 4 skipped, exit 0. The new `ParticipantWithoutTenantCannotListAllSettlementHeaders` test passed. Local SDK 10.0.101 was used with a temporary `global.json` override and `RuntimeFrameworkVersion=10.0.1`; the committed `global.json` remains at 10.0.404. This run used cached restore assets.
 - [x] `git diff --check` passed; `git diff --binary | git apply --reverse --check -` passed as a patch rollback applicability check.
-- [ ] Pull request opened and approved by two reviewers.
+- [x] Pull request opened: [#11](https://github.com/SPS-SIPS/sips-guevara/pull/11), `feature/security-pipeline` into `main`.
+- [ ] Two human reviewer approvals recorded on the pull request.
 - [ ] CI security jobs green: secrets, SAST, tests, dependency audit and DAST. The local run does not establish this.
 - [ ] Triage or remediate the seven C# findings and confirm C# parse coverage before claiming clean C# scanning.
 - [ ] Release owner signs this checklist and raises the change request.
